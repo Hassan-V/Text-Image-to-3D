@@ -29,10 +29,20 @@ RUN git clone https://x:${GITHUB_TOKEN}@github.com/Hassan-V/Text-Image-to-3D.git
 
 WORKDIR /workspace/Wonder3D
 
-# Create Conda env from repo environment.yml
+# Configure conda and accept TOS
 RUN conda config --set always_yes yes && \
-    conda env create -f environment.yml && \
+    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main && \
+    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r && \
+    conda create -n wonder3d python=3.8 && \
     echo "conda activate wonder3d" >> ~/.bashrc
+
+# Use bash login shell for next commands
+SHELL ["bash", "--login", "-c"]
+
+# Install requirements
+RUN source activate wonder3d && pip install --no-cache-dir -r requirements.txt
+
+
 
 # Set default env for next steps
 ENV PATH="/workspace/miniconda3/envs/wonder3d/bin:${PATH}"
@@ -50,3 +60,5 @@ RUN wget -O /workspace/Wonder3D/sam_pt/sam_vit_h_4b8939.pth \
 # Download Stable Diffusion 2.1 weights
 RUN wget -O /workspace/Wonder3D/models/v2-1_768-ema-pruned.safetensors \
     https://huggingface.co/stabilityai/stable-diffusion-2-1/resolve/main/v2-1_768-ema-pruned.safetensors?download=true
+
+
