@@ -190,3 +190,5 @@ experiments/*
 ckpts/*
 neus/*
 instant-nsr-pl/exp/*
+
+models/*

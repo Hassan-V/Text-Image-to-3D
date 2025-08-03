@@ -157,10 +157,12 @@ class SingleImageDataset(Dataset):
     def cartesian_to_spherical(self, xyz):
         ptsnew = np.hstack((xyz, np.zeros(xyz.shape)))
         xy = xyz[:,0]**2 + xyz[:,1]**2
-        z = np.sqrt(xy + xyz[:,2]**2)
-        theta = np.arctan2(np.sqrt(xy), xyz[:,2]) # for elevation angle defined from Z-axis down
+        # Add small epsilon to prevent division by zero
+        eps = 1e-8
+        z = np.sqrt(xy + xyz[:,2]**2 + eps)
+        theta = np.arctan2(np.sqrt(xy + eps), xyz[:,2]) # for elevation angle defined from Z-axis down
         #ptsnew[:,4] = np.arctan2(xyz[:,2], np.sqrt(xy)) # for elevation angle defined from XY-plane up
-        azimuth = np.arctan2(xyz[:,1], xyz[:,0])
+        azimuth = np.arctan2(xyz[:,1], xyz[:,0] + eps)
         return np.array([theta, azimuth, z])
 
     def get_T(self, target_RT, cond_RT):
