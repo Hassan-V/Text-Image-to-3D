@@ -1,56 +1,52 @@
-# get the development image from nvidia cuda 11.7
 FROM nvidia/cuda:11.7.1-cudnn8-devel-ubuntu20.04
 
-LABEL name="Wonder3D" \
-    maintainer="Tiancheng <athinkingneal@gmail.com>" \
-    lastupdate="2024-01-05" 
+LABEL name="SD-Wonder3D-Pipeline-API" \
+      maintainer="Hassan-V <happyphony71@gmail.com>" \
+      lastupdate="2025-08-03"
 
-# create workspace folder and set it as working directory
-RUN mkdir -p /workspace
 WORKDIR /workspace
 
-# Set the timezone
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
-    apt-get install -y tzdata && \
+    apt-get install -y tzdata git wget vim libgl1-mesa-glx libglib2.0-0 unzip && \
     ln -fs /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
     dpkg-reconfigure --frontend noninteractive tzdata
 
-# update package lists and install git, wget, vim, libgl1-mesa-glx, and libglib2.0-0
-RUN apt-get update && \
-    apt-get install -y git wget vim libgl1-mesa-glx libglib2.0-0 unzip
-
-# install conda
+# Install Miniconda
 RUN wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh && \
     chmod +x Miniconda3-latest-Linux-x86_64.sh && \
     ./Miniconda3-latest-Linux-x86_64.sh -b -p /workspace/miniconda3 && \
     rm Miniconda3-latest-Linux-x86_64.sh
 
-# update PATH environment variable
 ENV PATH="/workspace/miniconda3/bin:${PATH}"
 
-# initialize conda
-RUN conda init bash
+# Use bash with login to ensure conda works in RUN commands
+SHELL ["bash", "--login", "-c"]
 
-# create and activate conda environment
-RUN conda create -n wonder3d python=3.8 && echo "source activate wonder3d" > ~/.bashrc
-ENV PATH /workspace/miniconda3/envs/wonder3d/bin:$PATH
+# Clone private repo using build arg for token
+ARG GITHUB_TOKEN
+RUN git clone https://x:${GITHUB_TOKEN}@github.com/Hassan-V/Text-Image-to-3D.git Wonder3D
 
-
-# clone the repository
-RUN git clone https://github.com/xxlong0/Wonder3D.git && \
-    cd /workspace/Wonder3D 
-
-# change the working directory to the repository
 WORKDIR /workspace/Wonder3D
 
-# install pytorch 1.13.1 and torchvision
-RUN pip install -r docker/requirements.txt
+# Create Conda env from repo environment.yml
+RUN conda config --set always_yes yes && \
+    conda env create -f environment.yml && \
+    echo "conda activate wonder3d" >> ~/.bashrc
 
-# install the specific version of nerfacc corresponding to torch 1.13.0 and cuda 11.7, otherwise the nerfacc will freeze during cuda setup
-RUN pip install nerfacc==0.3.3 -f https://nerfacc-bucket.s3.us-west-2.amazonaws.com/whl/torch-1.13.0_cu117.html
+# Set default env for next steps
+ENV PATH="/workspace/miniconda3/envs/wonder3d/bin:${PATH}"
 
-# install tiny cuda during docker setup will cause error, need to install it manually in the container
-# RUN pip install git+https://github.com/NVlabs/tiny-cuda-nn/#subdirectory=bindings/torch
+WORKDIR /workspace/Wonder3D
 
+# Create directories for model weights
+RUN mkdir -p /workspace/Wonder3D/sam_pt && \
+    mkdir -p /workspace/Wonder3D/models
 
+# Download SAM weights
+RUN wget -O /workspace/Wonder3D/sam_pt/sam_vit_h_4b8939.pth \
+    https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth
+
+# Download Stable Diffusion 2.1 weights
+RUN wget -O /workspace/Wonder3D/models/v2-1_768-ema-pruned.safetensors \
+    https://huggingface.co/stabilityai/stable-diffusion-2-1/resolve/main/v2-1_768-ema-pruned.safetensors?download=true
