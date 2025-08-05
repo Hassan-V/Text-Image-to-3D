@@ -431,7 +431,13 @@ def run_demo():
             process_3d, inputs=[mode, data_dir, scale_slider, crop_size], outputs=[obj_3d]
         )
 
-        demo.queue().launch(share=True, max_threads=80)
+        demo.queue().launch(
+            server_name="0.0.0.0",  # listen on all interfaces
+            server_port=7860,       # choose a port
+            share=False,            # use local, not external share link
+            max_threads=80
+        )
+
 
 
 if __name__ == '__main__':
