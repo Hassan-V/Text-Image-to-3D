@@ -433,7 +433,7 @@ def run_demo():
 
         demo.queue().launch(
             server_name="0.0.0.0",  # listen on all interfaces
-            server_port=7860,       # choose a port
+            server_port=8000,       # choose a port
             share=False,            # use local, not external share link
             max_threads=80
         )
