@@ -39,7 +39,7 @@ gitdb==4.0.12
 GitPython==3.1.45
 google-auth==2.40.3
 google-auth-oauthlib==1.0.0
-gradio==3.50.2
+gradio==6.7.0
 gradio_client==0.6.1
 grpcio==1.70.0
 h11==0.16.0
