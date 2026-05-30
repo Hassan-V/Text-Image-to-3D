@@ -20,7 +20,7 @@ tqdm==4.65.0
 tyro==0.3.38
 vtk==9.2.6
 wandb==0.14.0
-zipp==3.15.0
+zipp==3.19.1
 natsort
 mathutils==3.3.0
 argparse
