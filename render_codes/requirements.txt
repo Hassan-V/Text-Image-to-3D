@@ -16,7 +16,7 @@ pillow==9.4.0
 progressbar==2.5
 scikit-image==0.20.0
 termcolor==2.2.0
-tqdm==4.65.0
+tqdm==4.66.3
 tyro==0.3.38
 vtk==9.2.6
 wandb==0.14.0
