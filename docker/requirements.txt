@@ -31,6 +31,6 @@ torch_efficient_distloss
 tensorboard
 rembg
 segment_anything
-gradio==3.50.2
+gradio==6.15.0
 triton
 rich
