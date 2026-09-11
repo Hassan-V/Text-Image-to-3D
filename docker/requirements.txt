@@ -3,7 +3,7 @@
 # nerfacc==0.3.3, nefacc needs to be installed from the specific location
 # see installation part in this link: https://github.com/nerfstudio-project/nerfacc
 
-torch==1.13.1+cu117 
+torch==2.13.0 
 torchvision==0.14.1+cu117
 diffusers[torch]==0.19.3
 xformers==0.0.16
