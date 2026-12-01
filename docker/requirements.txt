@@ -5,7 +5,7 @@
 
 torch==1.13.1+cu117 
 torchvision==0.14.1+cu117
-diffusers[torch]==0.19.3
+diffusers[torch]==0.38.0
 xformers==0.0.16
 transformers>=4.25.1
 bitsandbytes==0.35.4
